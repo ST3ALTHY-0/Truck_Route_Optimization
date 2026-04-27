@@ -59,6 +59,7 @@ function updateOptimizationResults(results) {
             <div class="progress mb-3" style="height: 10px;">
             <div class="progress-bar bg-success" role="progressbar" style="width: 100%;" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"></div>
             </div>
+            <!--
             <div class="row text-center mb-4">
             <div class="col-4">
             <div class="text-success fw-bold">${(routeResult.distance / 1000).toFixed(1)} km</div>
@@ -73,6 +74,7 @@ function updateOptimizationResults(results) {
             <small>Cost</small>
             </div>
             </div>
+            -->
             
             `;
         resultsCard.querySelector('.card-body').innerHTML = html;

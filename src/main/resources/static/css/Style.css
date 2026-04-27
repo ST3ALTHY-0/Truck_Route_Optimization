@@ -211,9 +211,47 @@
             background: var(--secondary) !important;
         }
 
-        i[class*="fa"],
-        .truck-icon {
-            display: none !important;
+        .navbar .navbar-nav {
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .navbar .nav-link {
+            color: #ffffff !important;
+            opacity: 0.95;
+            border-radius: 6px;
+            padding: 0.5rem 0.75rem;
+            font-weight: 500;
+            transition: background-color 0.2s ease, opacity 0.2s ease;
+        }
+
+        .navbar .nav-link:hover,
+        .navbar .nav-link:focus {
+            opacity: 1;
+            background-color: rgba(255, 255, 255, 0.16);
+        }
+
+        .navbar .nav-link.active {
+            background-color: rgba(255, 255, 255, 0.22);
+            opacity: 1;
+        }
+
+        .navbar .nav-item form {
+            display: flex;
+            align-items: center;
+        }
+
+        .navbar .nav-link.nav-link-button {
+            border: 0;
+            background: none;
+            line-height: inherit;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .navbar .nav-link.nav-link-button:focus-visible {
+            outline: 2px solid rgba(255, 255, 255, 0.8);
+            outline-offset: 1px;
         }
 
         .example-text {

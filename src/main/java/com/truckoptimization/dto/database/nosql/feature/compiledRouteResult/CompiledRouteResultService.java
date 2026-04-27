@@ -74,6 +74,34 @@ public class CompiledRouteResultService {
 		compiledRouteResultRepository.deleteById(id);
 	}
 
+	public CompiledRouteAnalyticsSummary getCurrentUserAnalyticsSummary() {
+		Long currentUserId = getCurrentAuthenticatedUserId();
+
+		long totalOptimizations = compiledRouteResultRepository
+				.aggregateOptimizationCountByUserId(currentUserId)
+				.map(OptimizationCountProjection::getTotalOptimizations)
+				.orElse(0L);
+
+		RouteMetricsProjection routeMetrics = compiledRouteResultRepository
+				.aggregateRouteMetricsByUserId(currentUserId)
+				.orElse(null);
+
+		if (routeMetrics == null) {
+			return new CompiledRouteAnalyticsSummary(totalOptimizations, 0L, 0.0, 0.0);
+		}
+
+		return new CompiledRouteAnalyticsSummary(
+				totalOptimizations,
+				routeMetrics.getTotalDistanceAcrossAllRoutes(),
+				routeMetrics.getAverageRouteDistance(),
+				routeMetrics.getAverageTruckLoad());
+	}
+
+	public List<DailyOptimizationTrendProjection> getCurrentUserDailyOptimizationTrend() {
+		Long currentUserId = getCurrentAuthenticatedUserId();
+		return compiledRouteResultRepository.aggregateDailyOptimizationTrendByUserId(currentUserId);
+	}
+
 	private Long getCurrentAuthenticatedUserId() {
 		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 		if (authentication == null || !authentication.isAuthenticated()

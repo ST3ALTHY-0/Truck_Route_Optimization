@@ -5,8 +5,10 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 import com.truckoptimization.common.security.UserAccountService;
+import com.truckoptimization.dto.database.nosql.feature.compiledRouteResult.CompiledRouteAnalyticsSummary;
 import com.truckoptimization.dto.database.nosql.feature.compiledRouteResult.CompiledRouteResultDocument;
 import com.truckoptimization.dto.database.nosql.feature.compiledRouteResult.CompiledRouteResultService;
+import com.truckoptimization.dto.database.nosql.feature.compiledRouteResult.DailyOptimizationTrendProjection;
 import com.truckoptimization.dto.database.nosql.feature.routeResult.RouteResultDocument;
 
 import org.springframework.stereotype.Controller;
@@ -20,11 +22,10 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 @RequestMapping("/")
 public class HomeController {
-    //controller to handle basic requests
-
     private static final DateTimeFormatter HISTORY_DATE_FORMAT = DateTimeFormatter
             .ofPattern("yyyy-MM-dd HH:mm:ss")
             .withZone(ZoneId.systemDefault());
+    private static final String UNKNOWN_CREATED_AT = "Unknown";
 
     private final UserAccountService userAccountService;
     private final CompiledRouteResultService compiledRouteResultService;
@@ -61,7 +62,13 @@ public class HomeController {
                 .map(this::toHistoryItem)
                 .toList();
 
+        CompiledRouteAnalyticsSummary analyticsSummary = compiledRouteResultService.getCurrentUserAnalyticsSummary();
+        List<DailyOptimizationTrendProjection> dailyTrend = compiledRouteResultService
+            .getCurrentUserDailyOptimizationTrend();
+
         model.addAttribute("historyItems", historyItems);
+        model.addAttribute("analyticsSummary", analyticsSummary);
+        model.addAttribute("dailyTrend", dailyTrend);
         return "history";
     }
 
@@ -80,24 +87,33 @@ public class HomeController {
     }
 
     private HistoryItem toHistoryItem(CompiledRouteResultDocument document) {
-        List<RouteResultDocument> routeResults = document.getResults() == null ? List.of() : document.getResults();
+        List<RouteResultDocument> routeResults = safeRouteResults(document);
         int routeCount = routeResults.size();
         long totalDistance = routeResults.stream().mapToLong(RouteResultDocument::getTotalDistance).sum();
-        int totalStops = routeResults.stream()
-                .map(RouteResultDocument::getRoute)
-                .filter(route -> route != null)
-                .mapToInt(List::size)
-                .sum();
-
-        String createdAt = document.getCreatedAt() == null
-                ? "Unknown"
-                : HISTORY_DATE_FORMAT.format(document.getCreatedAt());
+        int totalStops = calculateTotalStops(routeResults);
+        String createdAt = formatCreatedAt(document);
 
         return new HistoryItem(document.getId(), createdAt, routeCount, totalStops, totalDistance);
     }
 
-    public record HistoryItem(String id, String createdAt, int routeCount, int totalStops, long totalDistance) {
+    private List<RouteResultDocument> safeRouteResults(CompiledRouteResultDocument document) {
+        return document.getResults() == null ? List.of() : document.getResults();
     }
 
+    private int calculateTotalStops(List<RouteResultDocument> routeResults) {
+        return routeResults.stream()
+                .map(RouteResultDocument::getRoute)
+                .filter(route -> route != null)
+                .mapToInt(List::size)
+                .sum();
+    }
 
+    private String formatCreatedAt(CompiledRouteResultDocument document) {
+        return document.getCreatedAt() == null
+                ? UNKNOWN_CREATED_AT
+                : HISTORY_DATE_FORMAT.format(document.getCreatedAt());
+    }
+
+    public record HistoryItem(String id, String createdAt, int routeCount, int totalStops, long totalDistance) {
+    }
 }
